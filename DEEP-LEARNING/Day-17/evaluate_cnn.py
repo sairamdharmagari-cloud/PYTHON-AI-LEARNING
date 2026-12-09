@@ -54,7 +54,7 @@ test_dataset = datasets.CIFAR10(
 test_loader = DataLoader(
     test_dataset,
     batch_size=128,
-    shuffle=True,
+    shuffle=False,
     num_workers=0
 )
 
@@ -80,7 +80,7 @@ class CIFAR10_CNN(nn.Module):
             nn.MaxPool2d(2)
         )
 
-        self.classifer = nn.Sequential(
+        self.classifier = nn.Sequential(
             nn.Flatten(),
             nn.Linear(128 *4*4,256),
             nn.ReLU(),
@@ -91,9 +91,10 @@ class CIFAR10_CNN(nn.Module):
     def forward (self ,x):
 
         x=self.features(x)
-        x=self.classifer(x)
+        x=self.classifier(x)
 
         return x
+
 
 
 # Load trained model
@@ -102,13 +103,23 @@ model = CIFAR10_CNN().to(device)
 
 if not model_path.exists():
     raise FileNotFoundError(
-        "Model file not found. Run Day 16 first"
+        "Model file not found. Run Day 16 first "
         "and save cifar10_cnn.pth."
     )
+
+# Load trained weights from Day 16
+model.load_state_dict(
+    torch.load(
+        model_path,
+        map_location=device,
+        weights_only=True
+    )
+)
 
 model.eval()
 
 print("Trained CNN loaded successfully!")
+
 
 # Collect actual and predicted labels
 
